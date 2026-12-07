@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/google/go-github v17.0.0+incompatible
-	github.com/miekg/dns v1.1.73
+	github.com/miekg/dns v1.1.74
 	go.sia.tech/core v0.21.9
 	go.sia.tech/coreutils v0.25.4
 	go.sia.tech/explored v1.0.0-beta.1
