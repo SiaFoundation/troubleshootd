@@ -1,0 +1,48 @@
+package troubleshoot
+
+import (
+	"context"
+	"slices"
+	"testing"
+	"time"
+
+	"go.sia.tech/core/types"
+	"go.sia.tech/coreutils/chain"
+	"go.sia.tech/coreutils/rhp/v4/quic"
+	"go.sia.tech/coreutils/rhp/v4/siamux"
+	"go.sia.tech/coreutils/threadgroup"
+	"go.uber.org/zap"
+)
+
+func TestMissingQUICAddress(t *testing.T) {
+	const missingQUIC = "host has not announced a QUIC address, which is required for browser and mobile clients: check that hostd was able to get a TLS certificate"
+
+	m := &Manager{
+		tg:       threadgroup.New(),
+		log:      zap.NewNop(),
+		cooldown: make(map[types.PublicKey]time.Time),
+	}
+	defer m.Close()
+
+	test := func(t *testing.T, addrs []chain.NetAddress, want bool) {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+
+		res, err := m.TestHost(ctx, Host{PublicKey: types.GeneratePrivateKey().PublicKey(), RHP4NetAddresses: addrs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range res.RHP4 {
+			if got := slices.Contains(r.Errors, missingQUIC); got != want {
+				t.Fatalf("expected missing QUIC error %t, got %t: %v", want, got, r.Errors)
+			}
+		}
+	}
+
+	test(t, []chain.NetAddress{{Protocol: siamux.Protocol, Address: "127.0.0.1:1"}}, true)
+	test(t, []chain.NetAddress{
+		{Protocol: siamux.Protocol, Address: "127.0.0.1:1"},
+		{Protocol: quic.Protocol, Address: "127.0.0.1:1"},
+	}, false)
+}

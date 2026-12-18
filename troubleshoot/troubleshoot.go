@@ -3,6 +3,7 @@ package troubleshoot
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	proto4 "go.sia.tech/core/rhp/v4"
 	"go.sia.tech/core/types"
 	"go.sia.tech/coreutils/chain"
+	"go.sia.tech/coreutils/rhp/v4/quic"
 	"go.sia.tech/coreutils/threadgroup"
 	"go.sia.tech/troubleshootd/github"
 	"go.uber.org/zap"
@@ -139,6 +141,16 @@ func (m *Manager) TestHost(ctx context.Context, host Host) (Result, error) {
 		}(i, addr)
 	}
 	wg.Wait()
+
+	hasQUIC := slices.ContainsFunc(host.RHP4NetAddresses, func(addr chain.NetAddress) bool {
+		return addr.Protocol == quic.Protocol
+	})
+	if !hasQUIC {
+		for i := range resp.RHP4 {
+			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, "host has not announced a QUIC address, which is required for browser and mobile clients: check that hostd was able to get a TLS certificate")
+		}
+	}
+
 	if len(resp.RHP4) != 0 {
 		for _, r := range resp.RHP4 {
 			if r.Settings != nil {
