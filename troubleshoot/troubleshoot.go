@@ -118,6 +118,7 @@ func (m *Manager) TestHost(ctx context.Context, host Host) (Result, error) {
 			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, fmt.Sprintf("duplicate protocol %q", addr.Protocol))
 			continue
 		}
+		rhp4Protos[addr.Protocol] = true
 
 		wg.Add(1)
 		go func(i int, addr chain.NetAddress) {
