@@ -10,10 +10,14 @@ import (
 	proto4 "go.sia.tech/core/rhp/v4"
 	"go.sia.tech/core/types"
 	"go.sia.tech/coreutils/chain"
+	"go.sia.tech/coreutils/rhp/v4/quic"
 	"go.sia.tech/coreutils/threadgroup"
 	"go.sia.tech/troubleshootd/github"
 	"go.uber.org/zap"
 )
+
+// errMissingQUIC is reported when a host doesn't announce a QUIC address.
+const errMissingQUIC = "host has not announced a QUIC address, which is required for browser and mobile clients: check that hostd was able to get a TLS certificate"
 
 type (
 	// A Host is a host on the Sia network. It contains the public key of the
@@ -113,9 +117,11 @@ func (m *Manager) TestHost(ctx context.Context, host Host) (Result, error) {
 	for i, addr := range host.RHP4NetAddresses {
 		if rhp4Protos[addr.Protocol] {
 			// skip duplicate protocols
+			resp.RHP4[i].NetAddress = addr
 			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, fmt.Sprintf("duplicate protocol %q", addr.Protocol))
 			continue
 		}
+		rhp4Protos[addr.Protocol] = true
 
 		wg.Add(1)
 		go func(i int, addr chain.NetAddress) {
@@ -139,6 +145,13 @@ func (m *Manager) TestHost(ctx context.Context, host Host) (Result, error) {
 		}(i, addr)
 	}
 	wg.Wait()
+
+	if !rhp4Protos[quic.Protocol] {
+		for i := range resp.RHP4 {
+			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, errMissingQUIC)
+		}
+	}
+
 	if len(resp.RHP4) != 0 {
 		for _, r := range resp.RHP4 {
 			if r.Settings != nil {
