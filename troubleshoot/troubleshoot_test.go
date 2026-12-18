@@ -14,15 +14,18 @@ import (
 	"go.uber.org/zap"
 )
 
-func TestMissingQUICAddress(t *testing.T) {
-	const missingQUIC = "host has not announced a QUIC address, which is required for browser and mobile clients: check that hostd was able to get a TLS certificate"
-
+func newTestManager(t *testing.T) *Manager {
 	m := &Manager{
 		tg:       threadgroup.New(),
 		log:      zap.NewNop(),
 		cooldown: make(map[types.PublicKey]time.Time),
 	}
-	defer m.Close()
+	t.Cleanup(func() { m.Close() })
+	return m
+}
+
+func TestMissingQUICAddress(t *testing.T) {
+	m := newTestManager(t)
 
 	test := func(t *testing.T, addrs []chain.NetAddress, want bool) {
 		t.Helper()
@@ -34,7 +37,7 @@ func TestMissingQUICAddress(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, r := range res.RHP4 {
-			if got := slices.Contains(r.Errors, missingQUIC); got != want {
+			if got := slices.Contains(r.Errors, errMissingQUIC); got != want {
 				t.Fatalf("expected missing QUIC error %t, got %t: %v", want, got, r.Errors)
 			}
 		}
@@ -48,12 +51,7 @@ func TestMissingQUICAddress(t *testing.T) {
 }
 
 func TestDuplicateProtocol(t *testing.T) {
-	m := &Manager{
-		tg:       threadgroup.New(),
-		log:      zap.NewNop(),
-		cooldown: make(map[types.PublicKey]time.Time),
-	}
-	defer m.Close()
+	m := newTestManager(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()

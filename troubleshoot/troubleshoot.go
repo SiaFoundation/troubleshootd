@@ -3,7 +3,6 @@ package troubleshoot
 import (
 	"context"
 	"fmt"
-	"slices"
 	"sync"
 	"time"
 
@@ -16,6 +15,9 @@ import (
 	"go.sia.tech/troubleshootd/github"
 	"go.uber.org/zap"
 )
+
+// errMissingQUIC is reported when a host doesn't announce a QUIC address.
+const errMissingQUIC = "host has not announced a QUIC address, which is required for browser and mobile clients: check that hostd was able to get a TLS certificate"
 
 type (
 	// A Host is a host on the Sia network. It contains the public key of the
@@ -144,12 +146,9 @@ func (m *Manager) TestHost(ctx context.Context, host Host) (Result, error) {
 	}
 	wg.Wait()
 
-	hasQUIC := slices.ContainsFunc(host.RHP4NetAddresses, func(addr chain.NetAddress) bool {
-		return addr.Protocol == quic.Protocol
-	})
-	if !hasQUIC {
+	if !rhp4Protos[quic.Protocol] {
 		for i := range resp.RHP4 {
-			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, "host has not announced a QUIC address, which is required for browser and mobile clients: check that hostd was able to get a TLS certificate")
+			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, errMissingQUIC)
 		}
 	}
 
