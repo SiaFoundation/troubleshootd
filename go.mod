@@ -1,4 +1,4 @@
-module go.sia.tech/troubleshootd // v0.2.10
+module go.sia.tech/troubleshootd // v0.2.11
 
 go 1.26.0
 
