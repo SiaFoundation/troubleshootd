@@ -1,3 +1,10 @@
+## 0.2.11 (2026-12-18)
+
+### Fixes
+
+- Add an error for hosts that have not announced a QUIC address
+- Fixed duplicate RHP4 protocols not being reported
+
 ## 0.2.10 (2026-10-30)
 
 ### Fixes
