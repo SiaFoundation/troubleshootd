@@ -115,6 +115,7 @@ func (m *Manager) TestHost(ctx context.Context, host Host) (Result, error) {
 	for i, addr := range host.RHP4NetAddresses {
 		if rhp4Protos[addr.Protocol] {
 			// skip duplicate protocols
+			resp.RHP4[i].NetAddress = addr
 			resp.RHP4[i].Errors = append(resp.RHP4[i].Errors, fmt.Sprintf("duplicate protocol %q", addr.Protocol))
 			continue
 		}

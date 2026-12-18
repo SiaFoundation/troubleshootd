@@ -71,4 +71,7 @@ func TestDuplicateProtocol(t *testing.T) {
 	} else if !slices.Contains(res.RHP4[1].Errors, duplicate) {
 		t.Fatalf("expected duplicate error on second address: %v", res.RHP4[1].Errors)
 	}
+	if res.RHP4[1].NetAddress.Address != "127.0.0.1:2" {
+		t.Fatalf("expected duplicate result to keep its address, got %q", res.RHP4[1].NetAddress.Address)
+	}
 }
