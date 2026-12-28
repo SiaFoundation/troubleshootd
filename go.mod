@@ -6,7 +6,7 @@ require (
 	github.com/google/go-github v17.0.0+incompatible
 	github.com/miekg/dns v1.1.74
 	go.sia.tech/core v0.22.2
-	go.sia.tech/coreutils v0.25.7
+	go.sia.tech/coreutils v0.25.9
 	go.sia.tech/explored v1.0.0-beta.1
 	go.sia.tech/jape v0.14.5
 	go.uber.org/zap v1.28.0
@@ -32,7 +32,7 @@ require (
 	go.sia.tech/mux v1.6.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/arch v0.0.0-20210923205945-b76863e36670 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
